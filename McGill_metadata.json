@@ -1,0 +1,19 @@
+{	
+	"site": {
+		"source":"McGillUniversityArchives",
+		"org":"DRAW",
+		"name":"MontrealMcGill",
+		"country":"Canada",
+		"id":"MontrealMcGillCanada",
+		"lat":"45.5",
+		"lon":"286.4",
+		"alt":"60",
+		"prefix":"MontrealMcGill",
+		"utcOffset":5,
+		"timezone":"America/Montreal".
+		"project":"DRAW",
+		"organization":"DataRescueArchivesWeather",
+		"link":"https://draw.geog.mcgill.ca/"
+	}
+}	
+
