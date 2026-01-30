@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-# packages
+#%% packages
 import argparse
 import datetime
 #import json
@@ -15,7 +15,7 @@ from sqlalchemy import text
 from sqlalchemy import URL
 import statistics
 
-# internal scripts
+#%% internal scripts
 import db_connection as db  # subroutine to connect to the database
 import get_metadata as gm
 import iso_mapping as im  # subroutine with maps for cloud and weather codes
@@ -50,7 +50,7 @@ def getDatesWithData(engine, fields_id, station):
                     dates.append(date)
             conn.close()
     return dates
-# %% basic cleanup -remove symbols from number fields, check decimals...
+#%% basic cleanup -remove symbols from number fields, check decimals...
 # ## ADD /CHECK FIELD TABLE FOR SUPPOSED VARIABLE TYPE - STRING, INTEGER, DECIMAL, ETC
 # if field numeric, check for characters, decimals
 
@@ -280,7 +280,7 @@ def removeDuplicates(data, project):
     return data.drop_duplicates(subset=['field_id','observation_date'])
 
 
-# %% testing script with one station
+#%% testing script with one station
 
 # stuff to decide (set up in argparse)
 dataset='DRAW'
@@ -288,7 +288,7 @@ useCsv=False
 keep_wind_cloud_type=True
 useUtcOffset = True
 
-# %% connect to db
+#%% connect to db
 dbHost =  os.getenv("localhost")
 dbPort = 3306
 dbUser =  os.getenv("db_root")
@@ -315,7 +315,8 @@ url = URL.create(
 engine = sqlalchemy.create_engine(url)
     
 
-# %%
+
+#%%
 # First, get station metadata information (turn in function get_metadata)
 # query = "select mg.source, mg.project, ms.stationName, mg.country, ms.latitude, ms.longitude, ms.elevation, mg.link, \
 #     ms.timeZone, ms.UTCoffset from metadata_global mg join MetadataStations ms on ms.project = mg.project ;"
@@ -328,7 +329,7 @@ with engine.connect() as conn:
 
 project = metadata.at[0, 'project']
 stations = metadata.station_name.unique()
-
+#%%
 if project == "NORTHERN":
     stationOverrides=pd.DataFrame(columns=['stationName','overrideType', 'odr_type', 'fromDate', \
                                        'toDate', 'initialValue', 'overrideValue'])
@@ -341,7 +342,7 @@ else:
     conn.close()
 if project == "DRAW":
     metadata = metadata.rename(columns={'station_name': 'stationName'})
-# %% then get fields metadata from database
+#%% then get fields metadata from database
 # fetch all field types from database
 
 query = "select id, field_key, internal_name, odr_type, period, time_of_day, measurement_unit_original, measurement_unit_si, data_type  from fields f ;"
@@ -359,7 +360,7 @@ field_ids = np.unique(field_ids)
 
 
 
-# %% get user statistics - number of entries per user (turn into function)
+#%% get user statistics - number of entries per user (turn into function)
 querytext = "select user_id,count(value) from data_entries de join users u on  de.user_id = u.id  \
     group by user_id order by count(value) desc ;"
 
