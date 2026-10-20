@@ -12,10 +12,21 @@ Data post processor for DRAW data
 
 ### Installation
 
+brew install just
+brew install uv
+
+just install
+
+Mange db tables using alembic migrations:
+
+uv run alembic upgrade head
+
 
 ### Development
 
-uv run alembic revision -m "create test table"   
+<!-- uv run alembic revision -m "create test table"    -->
+
+uv run main.py
 
 ### Configuration
 

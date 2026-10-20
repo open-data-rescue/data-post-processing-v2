@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import re
+
 import structlog
 from numpy import sqrt
 
@@ -102,18 +104,6 @@ def getProcessedDataValue(
     unit: str,
     keep_wind_cloud_type: bool,
     logger: structlog.BoundLogger,
-    # flag,
-    # # unit,
-    # value,
-    # # error_prefix,
-    # data_entry_id,
-    # # debugLog,
-    # t,
-    # # transcription_id,
-    # result_day,
-    fields,
-    # hour,
-    # keep_wind_cloud_type,
 ):
     value = value.casefold()
     match unit:
@@ -123,7 +113,7 @@ def getProcessedDataValue(
                 value=value,
                 data_entry_id=data_entry_id,
                 odr_type=odr_type,
-                logger=logger,
+                logger=logger
             )
         case "mmHg":  # mm of mercury e.g. barometer, vapour pressure
             return getmmHg(
@@ -131,95 +121,33 @@ def getProcessedDataValue(
                 value=value,
                 data_entry_id=data_entry_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        case "F":  # all thermometer values
+        case "F" | "ºF":  # all thermometer values
             return getF(
                 flag=flag,
                 value=value,
                 data_entry_id=data_entry_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        # case "ºF":  # all thermometer values
-        #     return getF(
-        #         flag,
-        #         unit,
-        #         value,
-        #         error_prefix,
-        #         data_entry_id,
-        #         # debugLog,
-        #         t,
-        #         transcription_id,
-        #         result_day,
-        #         fields,
-        #         hour,
-        #         keep_wind_cloud_type,
-        #     )
-        case "p":  # percentage values
+        case "p" | "%":  # percentage values
             return getP(
                 flag=flag,
                 value=value,
                 data_entry_id=data_entry_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        case "rh":  # relative humidty
-            return getRH(
-                flag=flag,
-                value=value,
-                data_entry_id=data_entry_id,
-                odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
-            )
+        # NOTE: rh is in % so dealt with above...
+        # case "rh":  # relative humidty
+        #     return getRH(
+        #         flag=flag,
+        #         value=value,
+        #         data_entry_id=data_entry_id,
+        #         odr_type=odr_type,
+        #         logger=logger
+        #     )
         case "Sm":  # Smithsonian wind scale (0-12)
             return getSM(
                 flag=flag,
@@ -227,19 +155,7 @@ def getProcessedDataValue(
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "Bf":  # Beaufort wind scale (0-10), also for cloud velocity
             return getBf(
@@ -248,19 +164,7 @@ def getProcessedDataValue(
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "Bf_text":  # Beaufort wind scale in text format (light, strong, etc)
             return getBf_text(
@@ -269,19 +173,7 @@ def getProcessedDataValue(
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "mph":  # miles per hour e.g. wind
             return getMPH(
@@ -290,19 +182,7 @@ def getProcessedDataValue(
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "lbsft":  # pounds per square inch, e.g. wind force
             return getLbsFt(
@@ -311,42 +191,18 @@ def getProcessedDataValue(
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        case "in":  # inches, e.g. precipitation
+        case "in" | "inches":  # inches, e.g. precipitation
             return getIn(
                 flag=flag,
                 value=value,
                 data_entry_id=data_entry_id,
                 field_id=field_id,
                 odr_type=odr_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        case "dir":  # direction
+        case "dir" | "Cardinal direction":  # direction
             return getDir(
                 flag=flag,
                 value=value,
@@ -354,18 +210,7 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
+                logger=logger
             )
         case "uct":  # upper cloud type
             return getUCT(
@@ -375,19 +220,7 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "lct":  # lower cloud type
             return getLCT(
@@ -397,19 +230,7 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "mno":  # manual observation, e.g. weather
             return getMNO(
@@ -419,19 +240,7 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "oz":  # ozone. No conversion yet
             return getOz(
@@ -441,19 +250,7 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case "cloudvel":  # cloud velocity
             return getCloudVel(
@@ -463,21 +260,9 @@ def getProcessedDataValue(
                 field_id=field_id,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
-        case "okta":  # cloud cover
+        case "okta" | "tenths":  # cloud cover
             return getOkta(
                 flag=flag,
                 value=value,
@@ -486,58 +271,16 @@ def getProcessedDataValue(
                 field_name=field_name,
                 odr_type=odr_type,
                 keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
-            )
-        case "tenths":  # cloud cover in tenths /clearness of sky
-            return getOkta(
-                flag=flag,
-                value=value,
-                data_entry_id=data_entry_id,
-                field_id=field_id,
-                field_name=field_name,
-                odr_type=odr_type,
-                keep_wind_cloud_type=keep_wind_cloud_type,
-                logger=logger,
-                # flag,
-                # unit,
-                # value,
-                # error_prefix,
-                # data_entry_id,
-                # # debugLog,
-                # t,
-                # transcription_id,
-                # result_day,
-                # fields,
-                # hour,
-                # keep_wind_cloud_type,
+                logger=logger
             )
         case _:
             return (None, value, None)
 
 
 # Cleaning up value -replace spaces, commas or double points with decimal point
-def cleanupValue(value, data_entry_id, flag):
+def cleanupValue(value: str, flag: str):
     error = None
     correctedValue = value
-    # error_suffix = (
-    #     "UPDATE data_entries set value='"
-    #     + str(value)
-    #     + "' WHERE id="
-    #     + str(data_entry_id)
-    #     + ";\n"
-    # )
     #  common transcription errors
     if " " in value:
         value = value.replace(" ", ".")
@@ -558,9 +301,18 @@ def cleanupValue(value, data_entry_id, flag):
     if "]" in value:  # value has unnecessary bracket
         value = value.replace("]", "")
         error = "SYNTAX\tSpace in postive sign\t"
+    if "?" in value:  # ? in value
+        value = value.replace("?", "")
+        error = "SYNTAX\tQuestion mark in value\t"
     if "." in value and "/" in value:  # remove decimal if value is fraction
         value = value.replace(".", " ")
     #  values indicating the observation could not be recorded
+    # pymysql.err.DataError: (1366, "Incorrect decimal value: '92 ?' for column 'value' at row 901")
+    pattern = r"-?([\d.]+)"
+    match = re.search(pattern, value)
+    if match:
+        correctedValue = match.group()
+
     if (
         '"' in value
         or "'" in value
@@ -605,7 +357,7 @@ def getBf(
     error = None
     value = value.lower()
     # field_id = fields["id"]
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     # Some fields contain two different data entries: wind force and direction. Here we select wind force
     if field_id == "177" or field_id == "178" or field_id == "179" or field_id == "180":
         value = value.replace(",", " ")
@@ -723,7 +475,7 @@ def getBf_text(
 ):
     error = None
     value = value.lower()
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -787,7 +539,7 @@ def getCloudVel(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -809,7 +561,7 @@ def getCloudVel(
                 if value == "P" or value == "perceptible":
                     res = "1"
                     correctedValue = "1"
-            res = float(value)
+            res = float(correctedValue)
             correctedValue = res
             # Check range
             if res < 0 or res > 10:
@@ -852,6 +604,7 @@ def getCloudVel(
 
 
 # DIR direction
+# TODO: this is not a numeric value which causes problems as an ISO value
 def getDir(
     flag: str,
     value: str,
@@ -874,8 +627,9 @@ def getDir(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     # Some fields contains both the direction and the speed of the wind, so here we extract the direction
+    # TODO ISSUE: these field ids are project specific which is a problem
     if (
         field_id == "177"
         or field_id == "178"
@@ -951,6 +705,8 @@ def getDir(
         # )
         correctedValue = -999
         flag = "missing"
+
+    # TODO: corrected value for a non-numeric does not make sense
     return (flag, correctedValue, error)
 
 
@@ -981,9 +737,7 @@ def getF(
         # find error = None common errors in temperature data
         # common signs for values not able to be recorded (instrument error, too cold, etc in cleanup)
         if "tdb" in odr_type or "tb" in odr_type or "td" in odr_type:
-            (value, error, flag, correctedValue) = cleanupValue(
-                value, data_entry_id, flag
-            )
+            (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
         if value.lower() == "empty":
             value = "-999"
             correctedValue = "-999"
@@ -1217,7 +971,7 @@ def getLCT(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if value == "empty" or flag == "empty":
             value = "0"
@@ -1292,7 +1046,7 @@ def getLbsFt(
     keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -1362,10 +1116,8 @@ def getInHg(
             and flag != "illegible"
             and flag != "empty"
         ):
-            (value, error, flag, correctedValue) = cleanupValue(
-                value, data_entry_id, flag
-            )
-            v = float(value)
+            (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
+            v = float(correctedValue)
             # Handling case of pressure correction, where sometimes the dot is missing in the transcription
             if odr_type == "e" and "." not in value and v > 1:
                 v = v / 1000
@@ -1459,10 +1211,8 @@ def getmmHg(
             and flag != "illegible"
             and flag != "empty"
         ):
-            (value, error, flag, correctedValue) = cleanupValue(
-                value, data_entry_id, flag
-            )
-            v = float(value)
+            (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
+            v = float(correctedValue)
             # Handling case of pressure correction, where sometimes the dot is missing in the transcription
             if (
                 odr_type == "e" and "." not in value and v > 1
@@ -1708,7 +1458,7 @@ def getMPH(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -1722,7 +1472,7 @@ def getMPH(
             and flag != "illegible"
             and flag != "empty"
         ):
-            res = float(value) / 2.237
+            res = float(correctedValue) / 2.237
             correctedValue = "{0:.2f}".format(res)
         else:
             correctedValue = -999
@@ -1774,7 +1524,7 @@ def getOkta(
 ):
     error = None
 
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     if "clearness" in field_name:  # test for clearness of sky
         # if field_id == "173" or field_id == "174" or field_id == "175" or field_id == "176":
         #
@@ -1868,7 +1618,7 @@ def getOkta(
                     value = "9"
                 elif value == "Zero" or "clear" in value.lower():
                     value = "0"
-                res = float(value)
+                res = float(correctedValue)
                 # out of range
                 if res < 0 or res > 10:
                     # debugLog.write(
@@ -1937,7 +1687,7 @@ def getOz(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     if value == "empty" or flag == "empty":
         value = "-999"
         correctedValue = "-999"
@@ -1990,7 +1740,7 @@ def getP(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -2004,7 +1754,7 @@ def getP(
             and flag != "illegible"
             and flag != "empty"
         ):
-            res = float(value)
+            res = float(correctedValue)
             # if res < 0 or res > 100:  # check range
             #     # debugLog.write(
             #     #     "\tTranscriptionID: "
@@ -2070,7 +1820,7 @@ def getRH(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if int(value) == -222 or int(value) == -888:
             value = "-999"  # remove -888 and -222
@@ -2084,7 +1834,7 @@ def getRH(
             and flag != "illegible"
             and flag != "empty"
         ):
-            res = float(value)
+            res = float(correctedValue)
             # if res < 0 or res > 100:  # range for precentage data
             # debugLog.write(
             #     "\tTranscriptionID: "
@@ -2130,6 +1880,7 @@ def getRH(
         # )
         correctedValue = -999
         flag = "missing"
+
     return (flag, correctedValue, error)
 
 
@@ -2156,7 +1907,7 @@ def getSM(
 ):
     error = None
     # field_id = fields["id"]
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     # Some fields contain two different data entries: wind force and direction. Here we select wind force
     if field_id == "177" or field_id == "178" or field_id == "179" or field_id == "180":
         value = value.replace(",", " ")
@@ -2275,7 +2026,7 @@ def getUCT(
     # keep_wind_cloud_type,
 ):
     error = None
-    (value, error, flag, correctedValue) = cleanupValue(value, data_entry_id, flag)
+    (value, error, flag, correctedValue) = cleanupValue(value=value, flag=flag)
     try:
         if value == "empty" or flag == "empty":
             value = "0"

@@ -45,7 +45,11 @@ def get_station_meta_data() -> StationMetaData | None:
 # Get the Field meta data as a Panda DataFrame
 #
 def get_field_meta_panda(field_ids: array) -> pandas.DataFrame | None:
-    sql = sa.select(Field).where(Field.id.in_(field_ids))
+    sql = (
+        sa.select(Field)
+        .where(Field.id.in_(field_ids))
+        .where(Field.odr_type.is_not(None))
+    )
 
     df = pandas.read_sql_query(sql=sql, con=db)
 
@@ -74,7 +78,12 @@ def get_entries_per_user():
 
 #
 def get_station_field_ids(station: str, multiple: bool = False):
-    sql = sa.select(DataEntry.field_id).order_by(DataEntry.field_id.asc())
+    sql = (
+        sa.select(DataEntry.field_id)
+        .join(Field, Field.id == DataEntry.field_id)
+        .filter(Field.odr_type != None, Field.odr_type != "")
+        .order_by(DataEntry.field_id.asc())
+    )
 
     if multiple:
         sql = (

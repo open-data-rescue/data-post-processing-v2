@@ -362,6 +362,7 @@ weather = {
 # define unit translation
 map_unit = {
     "F": "C",
+    "ºF": "C",
     "inHg": "hPa",
     "in": "mm",
     "okta": "okta",

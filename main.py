@@ -6,23 +6,21 @@ import datetime
 import pandas as pd
 import pytz
 
-from data_post_processing.data_utils import (
-    get_field_meta_panda,
-    get_station_data_panda,
-    get_station_field_ids,
-    get_station_meta_data,
-    store_panda,
-)
+from data_post_processing.data_utils import (get_field_meta_panda,
+                                             get_station_data_panda,
+                                             get_station_field_ids,
+                                             get_station_meta_data,
+                                             store_panda)
 from data_post_processing.iso_mapping import map_unit
-from data_post_processing.logging import configure_logging, get_file_logger, get_logger
+from data_post_processing.logging import (configure_logging, get_file_logger,
+                                          get_logger)
 from data_post_processing.transcription_data_processing import (
-    getProcessedDataValue,
-    preProcess,
-)
+    getProcessedDataValue, preProcess)
 
 configure_logging()
 
 # TODO: what is the table station_override ??
+# TODO: logger for the errors & flags to the DB for data entries
 
 
 def main():
@@ -84,13 +82,26 @@ def main():
             unit = field_meta_data[
                 field_meta_data.id == field_id
             ].measurement_unit_original.iloc[0]
-            iso_unit = map_unit[unit]
+
+            iso_unit = map_unit.get(unit, None)
             # Extract the ODR type for the measurement
             odr_type = field_meta_data[field_meta_data.id == field_id].odr_type.iloc[0]
 
-            # file_log.debug(
-            #     "Processing", timeOfDay=timeOfDay, field_id=field_id, unit=unit
-            # )
+            logger.debug(
+                "Processing Data for",
+                station_name=station.station_name,
+                field_id=field_id,
+                unit=unit,
+                odr_type=odr_type,
+            )
+
+            if odr_type is None or unit == 'Cardinal direction' or unit == '' or unit is None or unit == 'hh:mm' or unit == 'text':
+                logger.debug(
+                    "Unknown ODR Type or Non-numerical unit",
+                    odr_type=odr_type,
+                    unit=unit,
+                )
+                continue
 
             # Get the data for the Station given the ORD type and Field id
             station_data = get_station_data_panda(
@@ -182,6 +193,7 @@ def main():
             store_panda(pd=iso_list, name="odr_iso_data")
             # Also generate the SEF files?
 
+            # Prevent other runs ...
             # break
 
 
