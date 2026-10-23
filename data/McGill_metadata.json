@@ -10,7 +10,7 @@
 		"alt":"60",
 		"prefix":"MontrealMcGill",
 		"utcOffset":5,
-		"timezone":"America/Montreal".
+		"timezone":"America/Montreal",
 		"project":"DRAW",
 		"organization":"DataRescueArchivesWeather",
 		"link":"https://draw.geog.mcgill.ca/"
